@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaynak Ustası İbrahim</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body { background-color: #0b0b0b; color: white; overflow-x: hidden; position: relative; min-height: 100vh; }
+
+        /* --- ARKA PLANDA AKICI İLK 10 FOTOĞRAF ANİMASYONU --- */
+        .bg-animation-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+            opacity: 0.25;
+            pointer-events: none;
+        }
+
+        .bg-column {
+            position: absolute;
+            width: 28%;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            animation: scrollDown 25s linear infinite;
+        }
+
+        .col-1 { left: 4%; animation-duration: 28s; }
+        .col-2 { left: 36%; animation-duration: 22s; }
+        .col-3 { left: 68%; animation-duration: 32s; }
+
+        .bg-column img {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.9);
+            object-fit: cover;
+            height: 250px;
+        }
+
+        @keyframes scrollDown {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        /* Havalı and Modern Menü */
+        nav { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 25px 60px; background: rgba(10,10,10,0.95); 
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #333; position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { font-size: 1.8em; font-weight: bold; color: #ff9800; letter-spacing: 2px; text-transform: uppercase; }
+        .menu { display: flex; gap: 40px; }
+        .menu a { 
+            color: white; text-decoration: none; font-size: 1.1em; 
+            font-weight: 500; transition: 0.4s; position: relative; cursor: pointer;
+        }
+        .menu a::after {
+            content: ''; position: absolute; width: 0; height: 2px; 
+            bottom: -5px; left: 0; background-color: #ff9800; transition: 0.4s;
+        }
+        .menu a:hover { color: #ff9800; }
+        .menu a:hover::after { width: 100%; }
+
+        /* Başlık Alanı */
+        header { 
+            padding: 160px 20px; 
+            text-align: center; 
+            position: relative;
+            z-index: 10;
+            background: rgba(13, 13, 13, 0.85);
+            backdrop-filter: blur(6px);
+            margin: 80px auto;
+            max-width: 900px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 152, 0, 0.15);
+        }
+        h1 { 
+            font-size: 4em; 
+            margin-bottom: 20px; 
+            color: #fff; 
+            text-shadow: 0 4px 15px rgba(0,0,0,0.9);
+        }
+        h1 span { color: #ff9800; }
+        header p { 
+            font-size: 1.5em; 
+            color: #ddd; 
+            max-width: 700px; 
+            margin: 0 auto; 
+            line-height: 1.6; 
+            text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+        }
+
+        /* Açılır Pencere (Modal) Ortak Stilleri */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: rgba(18, 18, 18, 0.95);
+            border: 1px solid rgba(255, 152, 0, 0.4);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 750px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+            animation: modalOpen 0.3s ease;
+        }
+
+        .gallery-modal-content {
+            max-width: 1100px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalOpen {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            color: #ff9800;
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modal-content p {
+            color: #ddd;
+            font-size: 1.2em;
+            line-height: 1.7;
+            text-align: justify;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 2em;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 10;
+        }
+
+        .close-btn:hover {
+            color: #ff9800;
+        }
+
+        /* Galeri Grid Düzeni */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .gallery-item {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid rgba(255, 152, 0, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.7);
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            border-color: #ff9800;
+            box-shadow: 0 8px 25px rgba(255,152,0,0.25);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Fotoğrafı Büyütme (Lightbox) Stili */
+        #lightboxModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #lightboxModal img {
+            max-width: 90%;
+            max-height: 90vh;
+            border-radius: 12px;
+            border: 2px solid #ff9800;
+            box-shadow: 0 0 30px rgba(255, 152, 0, 0.4);
+            object-fit: contain;
+        }
+
+        #lightboxModal .close-btn {
+            top: 30px;
+            right: 40px;
+            font-size: 3em;
+        }
+
+        /* İletişim Kutusu Özel Tasarımı */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .contact-card {
+            background: rgba(25, 25, 25, 0.9);
+            border: 1px solid rgba(255, 152, 0, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .contact-card h3 {
+            color: #ff9800;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .contact-card p {
+            color: #ddd;
+            font-size: 1.1em;
+        }
+
+        .contact-full {
+            grid-column: span 2;
+            background: rgba(25, 25, 25, 0.9);
+            border: 1px solid rgba(255, 152, 0, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .contact-full h3 {
+            color: #ff9800;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .social-item {
+            color: #ddd;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Arka Planda Akıcı İlk 10 Fotoğraf -->
+    <div class="bg-animation-container">
+        <!-- 1. Sütun -->
+        <div class="bg-column col-1">
+            <img src="9df51712-11e8-42cb-a344-35d6ee379195_2.jfif" alt="Kaynak">
+            <img src="80855a1b-ea3d-4555-b2c2-dc7228b3008e.jfif" alt="Kaynak">
+            <img src="bca81512-a614-4ff3-b83d-d274bd0800d8.jfif" alt="Kaynak">
+            <img src="8d4388c5-4422-48f5-b3cf-9b45ac23e7ed.jfif" alt="Kaynak">
+        </div>
+        <!-- 2. Sütun -->
+        <div class="bg-column col-2">
+            <img src="589bce2a-dd28-4eed-b897-ae7b92b9fb8a.jfif" alt="Kaynak">
+            <img src="89f8526d-2353-458b-8b63-43a78de27541.jfif" alt="Kaynak">
+            <img src="10a85ab8-4b66-425b-8ed0-ebd44c74793f.jfif" alt="Kaynak">
+        </div>
+        <!-- 3. Sütun -->
+        <div class="bg-column col-3">
+            <img src="b5ac3529-3a66-4553-918a-809bbca83c62.jfif" alt="Kaynak">
+            <img src="8f6b8ee2-c654-4e63-bee6-b85efc862973.jfif" alt="Kaynak">
+            <img src="3d70d2fd-fb0a-4a6a-bffe-1819b40e0f7d.jfif" alt="Kaynak">
+        </div>
+    </div>
+
+    <!-- Havalı Menü -->
+    <nav>
+        <div class="logo">Kaynak Ustası İbrahim</div>
+        <div class="menu">
+            <a onclick="goHome()">Ana Sayfa</a>
+            <a onclick="openAboutModal()">Biz Kimiz?</a>
+            <a onclick="openGalleryModal()">Galeri</a>
+            <a onclick="openContactModal()">İletişim</a>
+        </div>
+    </nav>
+
+    <!-- Başlık ve Tanıtım Alanı -->
+    <header>
+        <h1>Profesyonel <span>Kaynak Ustası</span></h1>
+        <p>Her türlü metal birleştirme; sağlam korkuluklar, estetik kapılar, çitler ve özel demir imalat işlerinizde güvenilir el işçiliği.</p>
+    </header>
+
+    <!-- Biz Kimiz Açılır Penceresi (Modal) -->
+    <div id="aboutModal" class="modal-overlay" onclick="closeModalOutside(event, 'aboutModal')">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeAboutModal()">&times;</button>
+            <h2>Biz Kimiz?</h2>
+            <p>
+                Yılların verdiği tecrübe, demire şekil verme tutkusu ve kusursuz işçilik anlayışıyla İbrahim Usta, metalin gücünü zarafet ve güvenle buluşturuyor. Bizim için kaynak; sadece iki metali birleştirmek değil, her projeye sağlam temeller ve gurur duyulacak bir imza atmaktır.<br><br>
+                Kapı, çit, merdiven korkuluğu, gölgelik, çatı ve çelik konstrüksiyon işlerinizde; geleneksel ustalıkla modern teknikleri harmanlayarak en sağlam ve temiz işçiliği sunuyoruz. Zamanında teslimat ve yüksek kalite ilkesiyle, müşterilerimizin güvenini en büyük sermayemiz sayıyoruz.
+            </p>
+        </div>
+    </div>
+
+    <!-- Galeri Açılır Penceresi (Modal) -->
+    <div id="galleryModal" class="modal-overlay" onclick="closeModalOutside(event, 'galleryModal')">
+        <div class="modal-content gallery-modal-content">
+            <button class="close-btn" onclick="closeGalleryModal()">&times;</button>
+            <h2>Proje Galerimiz</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="9df51712-11e8-42cb-a344-35d6ee379195_2.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="80855a1b-ea3d-4555-b2c2-dc7228b3008e.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="bca81512-a614-4ff3-b83d-d274bd0800d8.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="8d4388c5-4422-48f5-b3cf-9b45ac23e7ed.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="589bce2a-dd28-4eed-b897-ae7b92b9fb8a.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="89f8526d-2353-458b-8b63-43a78de27541.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="10a85ab8-4b66-425b-8ed0-ebd44c74793f.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="b5ac3529-3a66-4553-918a-809bbca83c62.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="8f6b8ee2-c654-4e63-bee6-b85efc862973.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="3d70d2fd-fb0a-4a6a-bffe-1819b40e0f7d.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="b8fe16ee-89c3-436e-a5a8-a783f701ce0e.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="187a1e64-4fd2-4b09-a685-72b0c86b66ee.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="00ff3bdd-9ab8-4123-b788-20b8337060ca.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="56415380-b2e3-4554-a23b-de94f17b16b5.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="88814bf9-c3db-4f5e-bb05-efd9d92a925e.jfif" alt="Proje"></div>
+                <div class="gallery-item" onclick="openLightbox(this)"><img src="199afeb5-71c2-40bf-ac27-52bef42dde38.jfif" alt="Proje"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fotoğrafı Büyütme (Lightbox) Ekranı -->
+    <div id="lightboxModal" onclick="closeLightboxOutside(event)">
+        <button class="close-btn" onclick="closeLightbox()">&times;</button>
+        <img id="lightboxImg" src="" alt="Büyük Hali">
+    </div>
+
+    <!-- İletişim Açılır Penceresi (Modal) - Düz Metin / Tıklanamaz Alanlar -->
+    <div id="contactModal" class="modal-overlay" onclick="closeModalOutside(event, 'contactModal')">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeContactModal()">&times;</button>
+            <h2>İletişim</h2>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <h3>Telefon Numarası</h3>
+                    <p>05343032616</p>
+                </div>
+                <div class="contact-card">
+                    <h3>E-Posta</h3>
+                    <p>tamamalsalal@gmail.com</p>
+                </div>
+                <div class="contact-full">
+                    <h3>Sosyal Medya Hesaplarımız</h3>
+                    <div class="social-links">
+                        <div class="social-item">Instagram: ibrahim_usta_kaynak</div>
+                        <div class="social-item">TikTok: tamamalsalal@</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Modal Kontrolleri
+        function openAboutModal() {
+            closeAllModals();
+            document.getElementById('aboutModal').style.display = 'flex';
+        }
+        function closeAboutModal() {
+            document.getElementById('aboutModal').style.display = 'none';
+        }
+
+        function openGalleryModal() {
+            closeAllModals();
+            document.getElementById('galleryModal').style.display = 'flex';
+        }
+        function closeGalleryModal() {
+            document.getElementById('galleryModal').style.display = 'none';
+        }
+
+        function openContactModal() {
+            closeAllModals();
+            document.getElementById('contactModal').style.display = 'flex';
+        }
+        function closeContactModal() {
+            document.getElementById('contactModal').style.display = 'none';
+        }
+
+        // Fotoğraf Büyütme (Lightbox) Fonksiyonları
+        function openLightbox(element) {
+            const imgSrc = element.querySelector('img').src;
+            document.getElementById('lightboxImg').src = imgSrc;
+            document.getElementById('lightboxModal').style.display = 'flex';
+        }
+        function closeLightbox() {
+            document.getElementById('lightboxModal').style.display = 'none';
+        }
+        function closeLightboxOutside(event) {
+            if (event.target.id === 'lightboxModal') {
+                closeLightbox();
+            }
+        }
+
+        function closeAllModals() {
+            closeAboutModal();
+            closeGalleryModal();
+            closeContactModal();
+            closeLightbox();
+        }
+
+        function closeModalOutside(event, modalId) {
+            if (event.target.id === modalId) {
+                document.getElementById(modalId).style.display = 'none';
+            }
+        }
+
+        function goHome() {
+            closeAllModals();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+
+</body>
+</html>
